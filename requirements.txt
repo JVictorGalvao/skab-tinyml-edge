@@ -1,0 +1,14 @@
+tensorflow-cpu
+ai-edge-litert
+numpy
+pandas
+scikit-learn
+matplotlib
+fastapi
+uvicorn
+pytest
+ipykernel
+jupyterlab
+nbformat
+nbclient
+nbconvert

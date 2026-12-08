@@ -1,0 +1,23 @@
+# Ambiente Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Consulta local (não versionar)
+docs/CONTEXTO_PROJETO.md
+
+# Dados baixados/gerados e artefatos binários (reproduzíveis via scripts)
+data/raw/
+data/processed/
+artifacts/
+
+# Firmware embarcado
+firmware/*/build/
+*.uf2
+*.elf
+*.bin
+*.map
+
+# Sistema/IDE
+.DS_Store
