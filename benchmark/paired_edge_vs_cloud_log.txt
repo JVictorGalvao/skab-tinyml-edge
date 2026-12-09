@@ -1,0 +1,27 @@
+
+====================================================================
+[BENCHMARK] BitDogLab RP2040 (BORDA INT8 vs NUVEM HTTPS) | 20 amostras
+[ROW 00] idx=7935  y=0 grp=valve1 | edge_mse=   0.5228 edge_a=0 tot_ms= 5.54 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.1494 cloud_a=0 rtt_ms=3276.8 srv_ms= 3.01 cloud_tx=2404
+[ROW 01] idx=12041 y=0 grp=valve1 | edge_mse=   0.4923 edge_a=0 tot_ms= 5.52 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.2586 cloud_a=0 rtt_ms=3355.9 srv_ms= 9.13 cloud_tx=2359
+[ROW 02] idx=12321 y=0 grp=valve1 | edge_mse=   2.3227 edge_a=0 tot_ms= 5.53 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.5199 cloud_a=0 rtt_ms=3266.7 srv_ms= 2.30 cloud_tx=2362
+[ROW 03] idx=18164 y=0 grp=valve2 | edge_mse=   0.5348 edge_a=0 tot_ms= 5.47 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.1737 cloud_a=0 rtt_ms=3484.5 srv_ms= 2.31 cloud_tx=2393
+[ROW 04] idx=18382 y=0 grp=valve2 | edge_mse=   2.0971 edge_a=0 tot_ms= 5.55 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.5345 cloud_a=0 rtt_ms=3450.0 srv_ms= 1.85 cloud_tx=2380
+[ROW 05] idx=18908 y=0 grp=valve2 | edge_mse=   0.4359 edge_a=0 tot_ms= 5.57 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.1313 cloud_a=0 rtt_ms=3508.9 srv_ms= 2.44 cloud_tx=2389
+[ROW 06] idx=21821 y=0 grp=other  | edge_mse=   2.0139 edge_a=0 tot_ms= 5.56 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.9723 cloud_a=0 rtt_ms=3214.1 srv_ms= 2.09 cloud_tx=2310
+[ROW 07] idx=22717 y=0 grp=other  | edge_mse=  17.4308 edge_a=1 tot_ms= 5.53 edge_tx= 93 | cloud_ok=1 cloud_mse=  10.3239 cloud_a=1 rtt_ms=3477.7 srv_ms= 2.25 cloud_tx=2287
+[ROW 08] idx=23996 y=0 grp=other  | edge_mse=1434.6350 edge_a=1 tot_ms= 5.55 edge_tx= 95 | cloud_ok=1 cloud_mse= 655.6970 cloud_a=1 rtt_ms=3519.1 srv_ms= 2.24 cloud_tx=2226
+[ROW 09] idx=30955 y=0 grp=other  | edge_mse=   0.7710 edge_a=0 tot_ms= 5.52 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.3538 cloud_a=0 rtt_ms=3354.2 srv_ms= 3.38 cloud_tx=2276
+[ROW 10] idx=2629  y=1 grp=valve1 | edge_mse=   1.6398 edge_a=0 tot_ms= 5.54 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.3840 cloud_a=0 rtt_ms=3222.6 srv_ms= 2.13 cloud_tx=2348
+[ROW 11] idx=6850  y=1 grp=valve1 | edge_mse=   1.0031 edge_a=0 tot_ms= 5.59 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.2306 cloud_a=0 rtt_ms=3223.3 srv_ms= 1.87 cloud_tx=2428
+[ROW 12] idx=7881  y=1 grp=valve1 | edge_mse=   5.5140 edge_a=1 tot_ms= 5.54 edge_tx= 92 | cloud_ok=1 cloud_mse=   1.0165 cloud_a=0 rtt_ms=3230.9 srv_ms= 2.60 cloud_tx=2350
+[ROW 13] idx=17715 y=1 grp=valve2 | edge_mse=   1.1040 edge_a=0 tot_ms= 5.59 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.2773 cloud_a=0 rtt_ms=3212.7 srv_ms= 2.22 cloud_tx=2352
+[ROW 14] idx=17767 y=1 grp=valve2 | edge_mse=   1.2785 edge_a=0 tot_ms= 5.54 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.3223 cloud_a=0 rtt_ms=3220.3 srv_ms= 1.70 cloud_tx=2360
+[ROW 15] idx=19644 y=1 grp=valve2 | edge_mse=   2.5786 edge_a=0 tot_ms= 5.52 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.7948 cloud_a=0 rtt_ms=3506.2 srv_ms= 2.12 cloud_tx=2381
+[ROW 16] idx=23368 y=1 grp=other  | edge_mse=1460.8677 edge_a=1 tot_ms= 5.54 edge_tx= 95 | cloud_ok=1 cloud_mse= 202.5346 cloud_a=1 rtt_ms=3482.8 srv_ms= 2.46 cloud_tx=2210
+[ROW 17] idx=25016 y=1 grp=other  | edge_mse= 153.2996 edge_a=1 tot_ms= 5.54 edge_tx= 94 | cloud_ok=1 cloud_mse=   2.8715 cloud_a=1 rtt_ms=3230.7 srv_ms= 2.26 cloud_tx=2226
+[ROW 18] idx=25339 y=1 grp=other  | edge_mse=   1.4422 edge_a=0 tot_ms= 5.50 edge_tx=  0 | cloud_ok=1 cloud_mse=   0.4289 cloud_a=0 rtt_ms=3477.8 srv_ms= 2.28 cloud_tx=2319
+[ROW 19] idx=28446 y=1 grp=other  | edge_mse=10754.9219 edge_a=1 tot_ms= 5.52 edge_tx= 96 | cloud_ok=1 cloud_mse= 622.7644 cloud_a=1 rtt_ms=3603.5 srv_ms= 2.30 cloud_tx=2248
+[BENCH-EDGE] mean_total_ms=5.538 | total_mqtt_tx_bytes=565 (20 amostras)
+[BENCH-CLOUD] ok=20/20 | mean_rtt_ms=3365.9 | mean_srv_ms=2.65 | total_http_tx=46608 B | total_rx=9214 B
+[BENCH-COMPARE] agreement=19/20 (95.0%) | speedup=607.8x | tx_reduction=82.5x
+====================================================================

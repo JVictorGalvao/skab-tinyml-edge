@@ -1,0 +1,17 @@
+categoria,metrica,nuvem_teacher_fp32,borda_student_int8,comparativo
+Qualidade,ROC-AUC (32.947 janelas),0.6800,0.7517,+0.0717 na Borda
+Qualidade,PR-AUC (32.947 janelas),0.5705,0.6731,+0.1026 na Borda
+Qualidade,F1-Score (limiar p99),0.3682,0.4861,+0.1179 na Borda
+Qualidade,F1-Score (limiar p95),0.5174,0.6009,+0.0836 na Borda
+Qualidade,Concordância Borda vs Nuvem (p99 full / 20 amostras),referencia,92.88% / 95.0%,Alta fidelidade
+Complexidade,Parâmetros treináveis,222056,1620,137.1x menos
+Complexidade,MACs por inferência,2662400,22976,115.9x menos
+Memória,Tamanho do modelo,2680.05 KB (.keras),7.00 KB (TFLM INT8),382.9x menor
+Memória,RAM inferência (RSS servidor vs tensor_arena),555.2 MB,2.43 KB,233956x menor
+Latência,Latência média ponta-a-ponta (BitDogLab),3365.9 ms (HTTPS),5.538 ms (INT8),607.8x mais rápida
+Latência,Latência p95 ponta-a-ponta (BitDogLab),3523.3 ms,5.590 ms,Cumpre janela 1 Hz
+Latência,Latência média Nuvem via Host Linux (N=50),273.3 ms (srv 2.24 ms),5.135 ms (RP2040 offline),49.3x mais rápida
+Rede,Tráfego TX em 20 amostras pareadas,46608 B (HTTPS),565 B (MQTT eventos),82.5x menos TX
+Rede,Projeção TX 24h @ 1 Hz (86.400 janelas),192.0 MB/dia,0.08 MB/dia (1% alertas),2475x menos TX
+Energia (est.),Energia por janela analisada,1444.0 mJ,0.512 mJ,2822x menor
+Energia (est.),Autonomia bateria 2000 mAh (OLED ativo),13.1 h,42.4 h,3.2x mais autonomia
