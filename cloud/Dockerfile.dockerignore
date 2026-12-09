@@ -1,0 +1,11 @@
+*
+!cloud/
+!cloud/**
+!artifacts/
+!artifacts/teacher_warmup_100/
+!artifacts/teacher_warmup_100/teacher.keras
+!artifacts/teacher_warmup_100/threshold.json
+!data/
+!data/processed/
+!data/processed/warmup_100/
+!data/processed/warmup_100/normalization.json
