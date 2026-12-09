@@ -1,0 +1,21 @@
+.git/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Documentos locais e segredos (nunca enviar ao contexto Docker; apenas docs/figures/ entra)
+docs/CONTEXTO_PROJETO.md
+docs/*.md
+docs/*.pdf
+docs/*.py
+firmware/pico_w_skab/include/wifi_secrets.h
+
+# Build embarcado e dados brutos / seeds intermediarias pesadas
+firmware/*/build/
+data/raw/
+artifacts/ablation_warmup_100/seed_*/
+*.uf2
+*.elf
+*.bin
+*.map

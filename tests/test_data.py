@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -176,9 +177,15 @@ def test_create_causal_windows_uses_last_timestamp_label() -> None:
 
 
 def test_context_file_is_gitignored() -> None:
-    res = subprocess.run(
-        ["git", "check-ignore", "-q", "docs/CONTEXTO_PROJETO.md"],
-        cwd=ROOT_DIR,
-        check=False,
-    )
-    assert res.returncode == 0, "docs/CONTEXTO_PROJETO.md deve estar no .gitignore."
+    if shutil.which("git") and (ROOT_DIR / ".git").exists():
+        res = subprocess.run(
+            ["git", "check-ignore", "-q", "docs/CONTEXTO_PROJETO.md"],
+            cwd=ROOT_DIR,
+            check=False,
+        )
+        assert res.returncode == 0, "docs/CONTEXTO_PROJETO.md deve estar no .gitignore."
+    else:
+        gitignore_lines = [
+            line.strip() for line in (ROOT_DIR / ".gitignore").read_text(encoding="utf-8").splitlines()
+        ]
+        assert "docs/CONTEXTO_PROJETO.md" in gitignore_lines

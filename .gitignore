@@ -4,8 +4,11 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Consulta local (não versionar)
+# Consulta local / entrega manual (não versionar; apenas docs/figures/ entra no Git)
 docs/CONTEXTO_PROJETO.md
+docs/*.md
+docs/*.pdf
+docs/*.py
 
 # Dados baixados/gerados e artefatos binários (reproduzíveis via scripts)
 data/raw/
@@ -14,6 +17,7 @@ artifacts/
 
 # Firmware embarcado
 firmware/*/build/
+firmware/pico_w_skab/include/wifi_secrets.h
 *.uf2
 *.elf
 *.bin
