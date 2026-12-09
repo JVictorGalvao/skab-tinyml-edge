@@ -23,9 +23,91 @@ from model.metrics import (
 DEFAULT_SEED = 2024
 
 
+class _TFLMExportModule(tf.Module):
+    """Espelho sequencial do Autoencoder Keras usando tf.image.resize(nearest) para TFLM."""
+
+    def __init__(self, keras_model: keras.Model) -> None:
+        super().__init__()
+        self.steps = []
+        input_shape = tuple(int(d) for d in keras_model.input_shape[1:])
+        self.input_shape_static = input_shape
+
+        for layer in keras_model.layers:
+            if isinstance(layer, keras.layers.InputLayer):
+                continue
+            elif isinstance(layer, keras.layers.Conv2D):
+                weights = layer.get_weights()
+                kernel = tf.constant(weights[0], dtype=tf.float32)
+                bias = tf.constant(weights[1], dtype=tf.float32)
+                padding = str(layer.padding).upper()
+                act_name = getattr(layer.activation, "__name__", "linear")
+                self.steps.append(
+                    (
+                        "conv2d",
+                        kernel,
+                        bias,
+                        int(layer.strides[0]),
+                        int(layer.strides[1]),
+                        padding,
+                        act_name,
+                    )
+                )
+            elif isinstance(layer, keras.layers.UpSampling2D):
+                out_shape = layer.output.shape
+                target_h = int(out_shape[1])
+                target_w = int(out_shape[2])
+                self.steps.append(("resize_nearest", target_h, target_w))
+            else:
+                raise ValueError(
+                    f"Camada nao suportada na exportacao TFLM: {type(layer).__name__}"
+                )
+
+    @tf.autograph.experimental.do_not_convert
+    def _forward(self, x: tf.Tensor) -> tf.Tensor:
+        h = x
+        for step in self.steps:
+            kind = step[0]
+            if kind == "conv2d":
+                _, kernel, bias, sh, sw, padding, act_name = step
+                h = tf.nn.conv2d(h, kernel, strides=[1, sh, sw, 1], padding=padding)
+                h = tf.nn.bias_add(h, bias)
+                if act_name == "relu":
+                    h = tf.nn.relu(h)
+                elif act_name != "linear":
+                    raise ValueError(f"Ativacao nao suportada: {act_name}")
+            elif kind == "resize_nearest":
+                _, target_h, target_w = step
+                h = tf.image.resize(h, size=[target_h, target_w], method="nearest")
+        return h
+
+    def get_concrete(self):
+        spec = tf.TensorSpec(shape=[1, *self.input_shape_static], dtype=tf.float32)
+        fn = tf.function(self._forward, input_signature=[spec])
+        return fn.get_concrete_function()
+
+
+def _build_tflm_export_module(keras_model: keras.Model):
+    """Constroi modulo TFLM equivalente (CONV_2D + RESIZE_NEAREST_NEIGHBOR) e valida paridade float32."""
+    module = _TFLMExportModule(keras_model)
+    concrete_fn = module.get_concrete()
+
+    rng = np.random.default_rng(DEFAULT_SEED)
+    probe = rng.standard_normal((1, *module.input_shape_static)).astype(np.float32)
+    y_keras = keras_model(probe, training=False).numpy()
+    y_export = concrete_fn(tf.constant(probe)).numpy()
+    max_diff = float(np.max(np.abs(y_keras - y_export)))
+    if max_diff >= 1e-5:
+        raise ValueError(
+            f"Divergencia inesperada na exportacao TFLM float32: max_diff={max_diff:.6e}"
+        )
+
+    return module, concrete_fn
+
+
 def convert_to_tflite_float32(keras_model: keras.Model) -> bytes:
-    """Converte um modelo Keras para FlatBuffer TFLite em float32."""
-    converter = tf.lite.TFLiteConverter.from_keras_model(keras_model)
+    """Converte um modelo Keras para FlatBuffer TFLite em float32 (compativel com TFLM)."""
+    module, concrete_fn = _build_tflm_export_module(keras_model)
+    converter = tf.lite.TFLiteConverter.from_concrete_functions([concrete_fn], module)
     return converter.convert()
 
 
@@ -35,7 +117,7 @@ def convert_to_tflite_int8(
     num_samples: int = 500,
     seed: int = DEFAULT_SEED,
 ) -> bytes:
-    """Converte um modelo Keras para TFLite INT8 completo (pesos, ativações e I/O)."""
+    """Converte um modelo Keras para TFLite INT8 completo (CONV_2D + RESIZE_NEAREST_NEIGHBOR)."""
     rng = np.random.default_rng(seed)
     total = len(x_calib)
     sample_count = min(num_samples, total)
@@ -46,7 +128,8 @@ def convert_to_tflite_int8(
             sample = x_calib[idx : idx + 1].astype(np.float32)
             yield [sample]
 
-    converter = tf.lite.TFLiteConverter.from_keras_model(keras_model)
+    module, concrete_fn = _build_tflm_export_module(keras_model)
+    converter = tf.lite.TFLiteConverter.from_concrete_functions([concrete_fn], module)
     converter.optimizations = [tf.lite.Optimize.DEFAULT]
     converter.representative_dataset = representative_dataset
     converter.target_spec.supported_ops = [tf.lite.OpsSet.TFLITE_BUILTINS_INT8]
@@ -78,6 +161,8 @@ def inspect_tflite_model(tflite_path: Path) -> dict:
                 ops_list.append(op_name)
 
     has_transpose_conv = "TRANSPOSE_CONV" in ops_list
+    has_tile = "TILE" in ops_list
+    tflm_compatible = (not has_transpose_conv) and (not has_tile)
 
     return {
         "input_dtype": str(np.dtype(input_details["dtype"])),
@@ -90,6 +175,8 @@ def inspect_tflite_model(tflite_path: Path) -> dict:
         "output_zero_point": int(out_zero),
         "ops": ops_list,
         "has_transpose_conv": has_transpose_conv,
+        "has_tile": has_tile,
+        "tflm_compatible": tflm_compatible,
     }
 
 
@@ -289,9 +376,11 @@ def quantize_and_evaluate(
         f"I/O INT8: input={tflite_info['input_dtype']} (scale={tflite_info['input_scale']:.6f}, zp={tflite_info['input_zero_point']}) | "
         f"output={tflite_info['output_dtype']} (scale={tflite_info['output_scale']:.6f}, zp={tflite_info['output_zero_point']})"
     )
-    print(f"Operadores TFLite: {tflite_info['ops']}")
+    print(f"Operadores TFLite: {tflite_info['ops']} (tflm_compatible={tflite_info['tflm_compatible']})")
     if tflite_info["has_transpose_conv"]:
         print("ALERTA: Operador TRANSPOSE_CONV detectado no FlatBuffer!")
+    if tflite_info["has_tile"]:
+        print("ALERTA: Operador TILE detectado no FlatBuffer (nao suportado no pico-tflmicro)!")
     if roc_drop_vs_float is not None and roc_drop_vs_float > 0.10:
         print(f"ALERTA: Queda de ROC-AUC acima de 0.10 vs float32 ({roc_drop_vs_float:.4f})!")
 
